@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Brick Game Retro - Triple Game</title>
+
+<style>
+* {
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: linear-gradient(145deg, #1a1e2c 0%, #0c0f17 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  font-family: 'Segoe UI', 'Courier New', monospace;
+  margin: 0;
+  padding: 20px;
+}
+
+.console {
+  background: #2c2f36;
+  padding: 25px 20px 20px 20px;
+  border-radius: 48px;
+  box-shadow: 0 20px 35px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,0.1);
+  border-bottom: 4px solid #101214;
+  position: relative;
+}
+
+.console::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 15px;
+  right: 15px;
+  height: 12px;
+  background: radial-gradient(ellipse at center, rgba(255,255,200,0.3) 0%, rgba(0,0,0,0) 80%);
+  border-radius: 50%;
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.screen {
+  background: #0a1f0a;
+  padding: 12px;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 2px #4a6b3f, inset 0 0 0 6px #1e3a1e, 0 8px 20px black;
+}
+
+canvas {
+  display: block;
+  margin: 0 auto;
+  box-shadow: 0 0 0 3px #3e2a1f, inset 0 0 0 2px #9b7653;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  background: #0d2b1a;
+}
+
+button {
+  border-radius: 50%;
+  border: none;
+  font-weight: bold;
+  font-family: monospace;
+  background: radial-gradient(circle at 30% 25%, #ececec, #b0b0b0);
+  box-shadow: 0 6px 0 #5a5a5a, 0 8px 12px rgba(0,0,0,0.3);
+  cursor: pointer;
+  transition: all 0.05s linear;
+  color: #222;
+  text-shadow: 0 1px 0 white;
+  touch-action: manipulation;
+}
+
+button:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #5a5a5a, 0 5px 12px black;
+}
+
+.ctrl-btn {
+  width: 70px;
+  height: 70px;
+  margin: 6px 10px;
+  font-size: 28px;
+}
+
+.action-btn {
+  width: 70px;
+  height: 70px;
+  margin: 6px 10px;
+  font-size: 20px;
+  font-weight: bold;
+  background: radial-gradient(circle at 30% 25%, #ff6b6b, #c0392b);
+  box-shadow: 0 6px 0 #8b1a1a;
+  color: white;
+}
+
+.small-btn {
+  width: 38px;
+  height: 38px;
+  margin: 4px 6px;
+  font-size: 9px;
+  font-weight: bold;
+  background: radial-gradient(circle at 30% 25%, #ffcf4a, #c97e1a);
+  box-shadow: 0 3px 0 #7a3e0a;
+  color: #2d1b00;
+}
+
+.start-btn {
+  background: radial-gradient(circle at 30% 25%, #6ac46e, #2b6e2f);
+  box-shadow: 0 3px 0 #1b4a1a;
+  color: white;
+}
+
+.reset-btn {
+  background: radial-gradient(circle at 30% 25%, #6ac46e, #2b6e2f);
+  box-shadow: 0 3px 0 #1b4a1a;
+  color: white;
+}
+
+.dpad-row {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 4px 0;
+}
+
+.dpad-center {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 2px 0;
+}
+
+.top-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+.score-display {
+  text-align: center;
+  margin-top: 8px;
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  font-size: 14px;
+  color: #7fff7f;
+  text-shadow: 0 0 5px #2a6b2a;
+  letter-spacing: 2px;
+}
+
+.ammo-display {
+  text-align: center;
+  margin-top: 4px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #ffff88;
+  text-shadow: 0 0 3px #886600;
+}
+
+.credit {
+  text-align: center;
+  font-family: 'Courier New', monospace;
+  font-size: 8px;
+  color: rgba(255,255,255,0.3);
+  margin-top: 15px;
+  padding-top: 8px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 500px) {
+  .ctrl-btn, .action-btn {
+    width: 60px;
+    height: 60px;
+    font-size: 24px;
+    margin: 4px 6px;
+  }
+  .action-btn {
+    font-size: 18px;
+  }
+  .small-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 8px;
+    margin: 3px 5px;
+  }
+  .console {
+    padding: 15px;
+  }
+  .top-buttons {
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .credit {
+    font-size: 7px;
+    margin-top: 10px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="console">
+  <div class="screen">
+    <canvas id="game" width="200" height="400"></canvas>
+  </div>
+  <div class="score-display" id="scoreDisplay">SCORE: 0</div>
+  <div class="ammo-display" id="ammoDisplay"></div>
+
+  <div class="button-panel">
+    <div class="top-buttons">
+      <button class="small-btn" onclick="switchGame()">GAME</button>
+      <button class="small-btn start-btn" onclick="startGame()">START</button>
+      <button class="small-btn reset-btn" onclick="resetGame()">RESET</button>
+    </div>
+    
+    <div class="dpad-row">
+      <button id="btnUp" class="ctrl-btn">▲</button>
+    </div>
+    
+    <div class="dpad-center">
+      <button id="btnLeft" class="ctrl-btn">◀</button>
+      <button id="btnAction" class="action-btn">⭯</button>
+      <button id="btnRight" class="ctrl-btn">▶</button>
+    </div>
+    
+    <div class="dpad-row">
+      <button id="btnDown" class="ctrl-btn">▼</button>
+    </div>
+  </div>
+  
+  <div class="credit">PedroCR</div>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreDisplay = document.getElementById("scoreDisplay");
+const ammoDisplay = document.getElementById("ammoDisplay");
+const ROWS = 20, COLS = 10, SIZE = 20;
+
+let mode = "tetris";
+let gameLoopInterval = null;
+let gameRunning = false;
+let currentScore = 0;
+
+const TETRIS_SPEED = 480;
+const SNAKE_SPEED = 350;
+const SHOOTER_SPEED = 120;
+
+// Controle de movimento para evitar pulos
+let lastMoveTime = 0;
+const MOVE_DELAY = 120; // Delay em ms entre movimentos
+
+function updateScoreDisplay() {
+  scoreDisplay.textContent = `SCORE: ${currentScore}`;
+}
+
+function updateAmmoDisplay(ammo, maxAmmo) {
+  if (mode === 'shooter') {
+    ammoDisplay.textContent = `🔫 AMMO: ${ammo}/${maxAmmo}`;
+  } else {
+    ammoDisplay.textContent = '';
+  }
+}
+
+function playSound(type) {
+  try {
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const gainNode = audioCtx.createGain();
+    gainNode.connect(audioCtx.destination);
+    const osc = audioCtx.createOscillator();
+    osc.connect(gainNode);
+    
+    switch(type) {
+      case 'move':
+        osc.frequency.value = 880;
+        gainNode.gain.setValueAtTime(0.08, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now+0.08);
+        osc.start();
+        osc.stop(now+0.06);
+        break;
+      case 'rotate':
+        osc.frequency.value = 1244;
+        gainNode.gain.setValueAtTime(0.1, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now+0.07);
+        osc.start();
+        osc.stop(now+0.06);
+        break;
+      case 'shoot':
+        osc.frequency.value = 2200;
+        gainNode.gain.setValueAtTime(0.2, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now+0.08);
+        osc.start();
+        osc.stop(now+0.06);
+        break;
+      case 'hit':
+        osc.frequency.value = 2600;
+        gainNode.gain.setValueAtTime(0.25, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now+0.12);
+        osc.start();
+        osc.stop(now+0.1);
+        const osc2 = audioCtx.createOscillator();
+        const gain2 = audioCtx.createGain();
+        gain2.connect(audioCtx.destination);
+        osc2.connect(gain2);
+        osc2.frequency.value = 1400;
+        gain2.gain.setValueAtTime(0.15, now+0.03);
+        gain2.gain.exponentialRampToValueAtTime(0.0001, now+0.12);
+        osc2.start();
+        osc2.stop(now+0.12);
+        break;
+      case 'reload':
+        osc.frequency.value = 440;
+        gainNode.gain.setValueAtTime(0.15, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now+0.2);
+        osc.start();
+        osc.stop(now+0.18);
+        break;
+      case 'explosion':
+        osc.frequency.value = 150;
+        gainNode.gain.setValueAtTime(0.3, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now+0.3);
+        osc.start();
+        osc.stop(now+0.25);
+        const osc3 = audioCtx.createOscillator();
+        const gain3 = audioCtx.createGain();
+        gain3.connect(audioCtx.destination);
+        osc3.connect(gain3);
+        osc3.frequency.value = 300;
+        gain3.gain.setValueAtTime(0.2, now+0.05);
+        gain3.gain.exponentialRampToValueAtTime(0.0001, now+0.25);
+        osc3.start();
+        osc3.stop(now+0.25);
+        break;
+      case 'line':
+        osc.frequency.value = 660;
+        gainNode.gain.setValueAtTime(0.12, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now+0.12);
+        osc.start();
+        osc.stop(now+0.1);
+        break;
+      case 'gameover':
+        osc.frequency.value = 440;
+        gainNode.gain.setValueAtTime(0.2, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now+0.5);
+        osc.start();
+        osc.stop(now+0.5);
+        break;
+      case 'powerup':
+        osc.frequency.value = 880;
+        gainNode.gain.setValueAtTime(0.2, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, now+0.15);
+        osc.start();
+        osc.stop(now+0.13);
+        const osc4 = audioCtx.createOscillator();
+        const gain4 = audioCtx.createGain();
+        gain4.connect(audioCtx.destination);
+        osc4.connect(gain4);
+        osc4.frequency.value = 1320;
+        gain4.gain.setValueAtTime(0.15, now+0.05);
+        gain4.gain.exponentialRampToValueAtTime(0.0001, now+0.15);
+        osc4.start();
+        osc4.stop(now+0.15);
+        break;
+    }
+    setTimeout(() => audioCtx.close(), 400);
+  } catch(e) { console.log("audio error", e); }
+}
+
+// ==================== TETRIS ====================
+let board = [];
+let currentPiece = null;
+
+const tetrominos = [
+    { shape: [[1,1,1,1]], color: "#00e5f0" },
+    { shape: [[1,1],[1,1]], color: "#f7e05e" },
+    { shape: [[0,1,0],[1,1,1]], color: "#c45bcc" },
+    { shape: [[1,0,0],[1,1,1]], color: "#f0a34b" },
+    { shape: [[0,0,1],[1,1,1]], color: "#5b9eff" },
+    { shape: [[0,1,1],[1,1,0]], color: "#6fcf97" },
+    { shape: [[1,1,0],[0,1,1]], color: "#e66767" }
+];
+
+function getRandomPiece() {
+  const idx = Math.floor(Math.random() * tetrominos.length);
+  const original = tetrominos[idx];
+  return {
+    shape: original.shape.map(row => [...row]),
+    color: original.color,
+    x: Math.floor((COLS - original.shape[0].length) / 2),
+    y: 0
+  };
+}
+
+function initTetris() {
+  board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+  currentPiece = getRandomPiece();
+  currentScore = 0;
+  updateScoreDisplay();
+}
+
+function collideTetris(piece, offX, offY) {
+  for (let i = 0; i < piece.shape.length; i++) {
+    for (let j = 0; j < piece.shape[0].length; j++) {
+      if (piece.shape[i][j] !== 0) {
+        const newX = offX + j;
+        const newY = offY + i;
+        if (newX < 0 || newX >= COLS || newY >= ROWS || (newY >= 0 && board[newY] && board[newY][newX] !== 0)) {
+          return true;
+        }
+        if (newY < 0) continue;
+      }
+    }
+  }
+  return false;
+}
+
+function mergeTetris() {
+  for (let i = 0; i < currentPiece.shape.length; i++) {
+    for (let j = 0; j < currentPiece.shape[0].length; j++) {
+      if (currentPiece.shape[i][j]) {
+        const y = currentPiece.y + i;
+        const x = currentPiece.x + j;
+        if (y >= 0 && y < ROWS && x >= 0 && x < COLS) {
+          board[y][x] = currentPiece.color;
+        }
+      }
+    }
+  }
+}
+
+function clearLinesTetris() {
+  let linesCleared = 0;
+  for (let row = ROWS-1; row >= 0; ) {
+    let full = true;
+    for (let col = 0; col < COLS; col++) {
+      if (board[row][col] === 0) {
+        full = false;
+        break;
+      }
+    }
+    if (full) {
+      for (let r = row; r > 0; r--) {
+        board[r] = [...board[r-1]];
+      }
+      board[0] = Array(COLS).fill(0);
+      linesCleared++;
+      currentScore += 100;
+      updateScoreDisplay();
+    } else {
+      row--;
+    }
+  }
+  if (linesCleared > 0) {
+    playSound('line');
+  }
+}
+
+function rotateTetris() {
+  if (!gameRunning) return;
+  const rotated = currentPiece.shape[0].map((_, idx) => currentPiece.shape.map(row => row[idx]).reverse());
+  const testPiece = { ...currentPiece, shape: rotated };
+  if (!collideTetris(testPiece, currentPiece.x, currentPiece.y)) {
+    currentPiece.shape = rotated;
+    playSound('rotate');
+  }
+  draw();
+}
+
+function updateTetris() {
+  if (!gameRunning) return;
+  if (!collideTetris(currentPiece, currentPiece.x, currentPiece.y+1)) {
+    currentPiece.y++;
+    return;
+  }
+  mergeTetris();
+  clearLinesTetris();
+  currentPiece = getRandomPiece();
+  if (collideTetris(currentPiece, currentPiece.x, currentPiece.y)) {
+    playSound('gameover');
+    gameRunning = false;
+    if (gameLoopInterval) {
+      clearInterval(gameLoopInterval);
+      gameLoopInterval = null;
+    }
+    alert("💀 TETRIS GAME OVER 💀");
+    draw();
+  }
+}
+
+// ==================== SNAKE ====================
+let snake = [];
+let food = { x: 7, y: 10 };
+let dirX = 1, dirY = 0;
+let nextDirX = 1, nextDirY = 0;
+
+function initSnake() {
+  snake = [
+    {x: 5, y: 10},
+    {x: 4, y: 10},
+    {x: 3, y: 10},
+    {x: 2, y: 10}
+  ];
+  dirX = 1; dirY = 0;
+  nextDirX = 1; nextDirY = 0;
+  currentScore = 0;
+  updateScoreDisplay();
+  generateRandomFood();
+}
+
+function generateRandomFood() {
+  let freeCell = false;
+  let attempts = 0;
+  while (!freeCell && attempts < 500) {
+    const randX = Math.floor(Math.random() * COLS);
+    const randY = Math.floor(Math.random() * ROWS);
+    if (!snake.some(seg => seg.x === randX && seg.y === randY)) {
+      food = { x: randX, y: randY };
+      freeCell = true;
+      break;
+    }
+    attempts++;
+  }
+  if (!freeCell) {
+    for (let i=0; i<ROWS && !freeCell; i++) {
+      for (let j=0; j<COLS; j++) {
+        if (!snake.some(s => s.x === j && s.y === i)) {
+          food = { x: j, y: i };
+          freeCell = true;
+          break;
+        }
+      }
+    }
+  }
+}
+
+function updateSnake() {
+  if (!gameRunning) return;
+  dirX = nextDirX;
+  dirY = nextDirY;
+  const head = { x: snake[0].x + dirX, y: snake[0].y + dirY };
+  
+  if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
+    gameOverSnake();
+    return;
+  }
+  if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
+    gameOverSnake();
+    return;
+  }
+  
+  snake.unshift(head);
+  if (head.x === food.x && head.y === food.y) {
+    playSound('move');
+    currentScore += 10;
+    updateScoreDisplay();
+    generateRandomFood();
+  } else {
+    snake.pop();
+  }
+}
+
+function gameOverSnake() {
+  playSound('gameover');
+  gameRunning = false;
+  if (gameLoopInterval) {
+    clearInterval(gameLoopInterval);
+    gameLoopInterval = null;
+  }
+  alert("🐍 SNAKE GAME OVER 🐍");
+  draw();
+}
+
+// ==================== SHOOTER COM MOVIMENTO PRECISO ====================
+let gunX = Math.floor(COLS / 2);
+let bullets = [];
+let targets = [];
+let explosions = [];
+let shooterCooldown = 0;
+let ammo = 50;
+let maxAmmo = 50;
+let isReloading = false;
+let reloadTimer = 0;
+let powerUpActive = false;
+let powerUpTimer = 0;
+let level = 1;
+let enemiesDestroyed = 0;
+
+// Controle de movimento com delay
+let moveLeftPressed = false;
+let moveRightPressed = false;
+let moveLeftTimer = 0;
+let moveRightTimer = 0;
+const MOVE_FRAME_DELAY = 8; // Delay em frames entre movimentos (mais preciso)
+
+function initShooter() {
+  gunX = Math.floor(COLS / 2);
+  bullets = [];
+  targets = [];
+  explosions = [];
+  shooterCooldown = 0;
+  ammo = 50;
+  maxAmmo = 50;
+  isReloading = false;
+  reloadTimer = 0;
+  powerUpActive = false;
+  powerUpTimer = 0;
+  level = 1;
+  enemiesDestroyed = 0;
+  currentScore = 0;
+  updateScoreDisplay();
+  updateAmmoDisplay(ammo, maxAmmo);
+  moveLeftPressed = false;
+  moveRightPressed = false;
+  moveLeftTimer = 0;
+  moveRightTimer = 0;
+}
+
+function shoot() {
+  if (!gameRunning) return;
+  if (isReloading) return;
+  if (ammo > 0) {
+    if (shooterCooldown <= 0) {
+      bullets.push({ x: gunX, y: ROWS - 2 });
+      ammo--;
+      shooterCooldown = 4; // Aumentado para melhor controle
+      updateAmmoDisplay(ammo, maxAmmo);
+      playSound('shoot');
+      
+      if (ammo === 0) {
+        reload();
+      }
+    }
+  } else {
+    reload();
+  }
+}
+
+function reload() {
+  if (!gameRunning) return;
+  if (!isReloading && ammo < maxAmmo) {
+    isReloading = true;
+    reloadTimer = 20;
+    playSound('reload');
+  }
+}
+
+function addExplosion(x, y) {
+  explosions.push({ x: x, y: y, timer: 8 });
+  playSound('explosion');
+}
+
+function activatePowerUp() {
+  powerUpActive = true;
+  powerUpTimer = 300;
+  playSound('powerup');
+}
+
+function updateShooter() {
+  if (!gameRunning) return;
+  
+  // Movimento controlado com delay para evitar pulos
+  if (moveLeftPressed && moveLeftTimer <= 0) {
+    gunX = Math.max(0, gunX - 1);
+    moveLeftTimer = MOVE_FRAME_DELAY;
+    playSound('move');
+    draw();
+  }
+  if (moveRightPressed && moveRightTimer <= 0) {
+    gunX = Math.min(COLS-1, gunX + 1);
+    moveRightTimer = MOVE_FRAME_DELAY;
+    playSound('move');
+    draw();
+  }
+  
+  // Decrementar timers
+  if (moveLeftTimer > 0) moveLeftTimer--;
+  if (moveRightTimer > 0) moveRightTimer--;
+  
+  if (shooterCooldown > 0) shooterCooldown--;
+  
+  if (isReloading) {
+    reloadTimer--;
+    if (reloadTimer <= 0) {
+      ammo = maxAmmo;
+      isReloading = false;
+      updateAmmoDisplay(ammo, maxAmmo);
+    }
+  }
+  
+  if (powerUpActive) {
+    powerUpTimer--;
+    if (powerUpTimer <= 0) {
+      powerUpActive = false;
+    }
+  }
+  
+  bullets = bullets.filter(b => {
+    b.y -= powerUpActive ? 5 : 4;
+    return b.y > 0;
+  });
+  
+  let spawnChance = 0.02 + (level * 0.002);
+  if (spawnChance > 0.05) spawnChance = 0.05;
+  
+  if (Math.random() < spawnChance && targets.length < 15) {
+    let enemy = {
+      x: Math.floor(Math.random() * COLS),
+      y: 0,
+      color: "#ff4444",
+      score: 10,
+      speed: 0.25 + (level * 0.02)
+    };
+    
+    if (enemy.speed > 0.6) enemy.speed = 0.6;
+    targets.push(enemy);
+  }
+  
+  targets = targets.filter(t => {
+    let speed = t.speed;
+    if (powerUpActive) speed = speed * 0.3;
+    t.y += speed;
+    return t.y < ROWS;
+  });
+  
+  for (let i = bullets.length-1; i >= 0; i--) {
+    for (let j = targets.length-1; j >= 0; j--) {
+      if (bullets[i].x === targets[j].x && Math.abs(bullets[i].y - targets[j].y) <= 1) {
+        bullets.splice(i,1);
+        addExplosion(targets[j].x, targets[j].y);
+        currentScore += targets[j].score;
+        enemiesDestroyed++;
+        updateScoreDisplay();
+        playSound('hit');
+        
+        if (enemiesDestroyed % 10 === 0 && level < 10) {
+          level++;
+          if (maxAmmo < 70) maxAmmo += 5;
+          if (level % 3 === 0) activatePowerUp();
+          playSound('powerup');
+        }
+        
+        targets.splice(j,1);
+        break;
+      }
+    }
+  }
+  
+  explosions = explosions.filter(exp => {
+    exp.timer--;
+    return exp.timer > 0;
+  });
+  
+  for (let j = targets.length-1; j >= 0; j--) {
+    if (targets[j].y >= ROWS - 1 && Math.abs(targets[j].x - gunX) <= 1) {
+      addExplosion(gunX, ROWS-1);
+      playSound('gameover');
+      gameRunning = false;
+      if (gameLoopInterval) {
+        clearInterval(gameLoopInterval);
+        gameLoopInterval = null;
+      }
+      alert(`💥 GAME OVER - Você foi atingido! 💥\nNível: ${level} | Inimigos destruídos: ${enemiesDestroyed}`);
+      draw();
+      return;
+    }
+  }
+}
+
+// ==================== DESENHO ====================
+function drawBlock(x, y, color) {
+  const grad = ctx.createLinearGradient(x*SIZE, y*SIZE, x*SIZE+SIZE*0.7, y*SIZE+SIZE*0.7);
+  grad.addColorStop(0, color);
+  grad.addColorStop(1, shadeColor(color, -20));
+  ctx.fillStyle = grad;
+  ctx.fillRect(x*SIZE, y*SIZE, SIZE-1, SIZE-1);
+  ctx.fillStyle = "rgba(255,255,180,0.25)";
+  ctx.fillRect(x*SIZE, y*SIZE, SIZE-2, 2);
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(x*SIZE+SIZE-4, y*SIZE, 2, SIZE-1);
+}
+
+function shadeColor(color, percent) {
+  if (!color || !color.startsWith('#')) return "#3f9e3f";
+  let R = parseInt(color.substring(1,3), 16);
+  let G = parseInt(color.substring(3,5), 16);
+  let B = parseInt(color.substring(5,7), 16);
+  R = Math.min(255, Math.max(0, R + percent));
+  G = Math.min(255, Math.max(0, G + percent));
+  B = Math.min(255, Math.max(0, B + percent));
+  return `rgb(${R},${G},${B})`;
+}
+
+function drawExplosion(x, y, timer) {
+  const size = (8 - timer) * 2.5;
+  const alpha = timer / 8;
+  ctx.fillStyle = `rgba(255, ${100 + timer * 20}, 0, ${alpha})`;
+  ctx.beginPath();
+  ctx.arc(x*SIZE + SIZE/2, y*SIZE + SIZE/2, size, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = `rgba(255, 200, 0, ${alpha * 0.8})`;
+  ctx.beginPath();
+  ctx.arc(x*SIZE + SIZE/2, y*SIZE + SIZE/2, size-2, 0, Math.PI*2);
+  ctx.fill();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "#1f4f2a";
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i <= COLS; i++) {
+    ctx.beginPath();
+    ctx.moveTo(i*SIZE, 0);
+    ctx.lineTo(i*SIZE, canvas.height);
+    ctx.stroke();
+    ctx.moveTo(0, i*SIZE);
+    ctx.lineTo(canvas.width, i*SIZE);
+    ctx.stroke();
+  }
+  
+  if (mode === "tetris") {
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        if (board[y][x] !== 0) {
+          drawBlock(x, y, board[y][x]);
+        }
+      }
+    }
+    if (currentPiece) {
+      for (let i = 0; i < currentPiece.shape.length; i++) {
+        for (let j = 0; j < currentPiece.shape[0].length; j++) {
+          if (currentPiece.shape[i][j]) {
+            const px = currentPiece.x + j;
+            const py = currentPiece.y + i;
+            if (py >= 0 && py < ROWS && px >=0 && px<COLS) {
+              drawBlock(px, py, currentPiece.color);
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  if (mode === "snake") {
+    for (let i=0; i<snake.length; i++) {
+      let col = i===0 ? "#e5b83c" : "#52b152";
+      drawBlock(snake[i].x, snake[i].y, col);
+      if (i===0) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(snake[i].x*SIZE+4, snake[i].y*SIZE+4, 3, 3);
+        ctx.fillRect(snake[i].x*SIZE+12, snake[i].y*SIZE+4, 3, 3);
+        ctx.fillStyle = "#000";
+        ctx.fillRect(snake[i].x*SIZE+5, snake[i].y*SIZE+5, 2, 2);
+        ctx.fillRect(snake[i].x*SIZE+13, snake[i].y*SIZE+5, 2, 2);
+      }
+    }
+    const fx = food.x*SIZE, fy = food.y*SIZE;
+    ctx.fillStyle = "#e84118";
+    ctx.beginPath();
+    ctx.arc(fx+SIZE/2, fy+SIZE/2, SIZE/2-2, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = "#7a2e0e";
+    ctx.fillRect(fx+SIZE/2-1, fy+2, 2, 5);
+    ctx.fillStyle = "#fff2b5";
+    ctx.beginPath();
+    ctx.arc(fx+SIZE-5, fy+5, 2, 0, Math.PI*2);
+    ctx.fill();
+  }
+  
+  if (mode === "shooter") {
+    for (let exp of explosions) {
+      drawExplosion(exp.x, exp.y, exp.timer);
+    }
+    
+    for (let t of targets) {
+      if (powerUpActive) {
+        ctx.shadowBlur = 5;
+        ctx.shadowColor = "#ffff00";
+      }
+      ctx.fillStyle = t.color;
+      ctx.fillRect(t.x*SIZE, t.y*SIZE, SIZE-1, SIZE-1);
+      ctx.fillStyle = "#880000";
+      ctx.fillRect(t.x*SIZE+4, t.y*SIZE+4, 4, 4);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(t.x*SIZE+7, t.y*SIZE+7, 2, 2);
+      ctx.shadowBlur = 0;
+    }
+    
+    for (let b of bullets) {
+      ctx.fillStyle = powerUpActive ? "#ffff00" : "#ffaa00";
+      ctx.fillRect(b.x*SIZE+7, b.y*SIZE+7, 5, 5);
+      ctx.fillStyle = "#ff6600";
+      ctx.fillRect(b.x*SIZE+8, b.y*SIZE+8, 3, 3);
+    }
+    
+    if (powerUpActive) {
+      ctx.fillStyle = "#ffff44";
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = "#ffff00";
+    } else {
+      ctx.fillStyle = "#44ff44";
+    }
+    ctx.fillRect(gunX*SIZE, (ROWS-1)*SIZE, SIZE-1, SIZE-1);
+    ctx.fillStyle = "#00aa00";
+    ctx.fillRect(gunX*SIZE+3, (ROWS-1)*SIZE+3, 13, 13);
+    ctx.fillStyle = "#888888";
+    ctx.fillRect(gunX*SIZE+8, (ROWS-1)*SIZE-5, 4, 8);
+    
+    if (isReloading) {
+      ctx.fillStyle = "rgba(255,255,0,0.3)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#ffff00";
+      ctx.font = "bold 12px monospace";
+      ctx.shadowBlur = 0;
+      ctx.fillText("RECARREGANDO...", 50, 200);
+    }
+    
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 10px monospace";
+    ctx.fillText(`NÍVEL: ${level}`, 5, 15);
+    ctx.fillText(`INIMIGOS: ${enemiesDestroyed}`, 5, 28);
+    
+    if (powerUpActive) {
+      ctx.fillStyle = "#ffff00";
+      ctx.fillText("⭐ POWER UP! ⭐", 50, 30);
+    }
+    
+    ctx.shadowBlur = 0;
+  }
+}
+
+// ==================== CONTROLES ====================
+function gameInput(cmd) {
+  if (!gameRunning) return;
+  
+  switch(cmd) {
+    case 'left':
+      if (mode === 'tetris') {
+        if (!collideTetris(currentPiece, currentPiece.x-1, currentPiece.y)) {
+          currentPiece.x--;
+          playSound('move');
+          draw();
+        }
+      } else if (mode === 'snake') {
+        if (dirX !== 1 || dirY !== 0) {
+          nextDirX = -1; 
+          nextDirY = 0;
+          playSound('move');
+          draw();
+        }
+      } else if (mode === 'shooter') {
+        // Movimento único com delay
+        const now = Date.now();
+        if (now - lastMoveTime >= MOVE_DELAY) {
+          gunX = Math.max(0, gunX - 1);
+          lastMoveTime = now;
+          playSound('move');
+          draw();
+        }
+      }
+      break;
+      
+    case 'right':
+      if (mode === 'tetris') {
+        if (!collideTetris(currentPiece, currentPiece.x+1, currentPiece.y)) {
+          currentPiece.x++;
+          playSound('move');
+          draw();
+        }
+      } else if (mode === 'snake') {
+        if (dirX !== -1 || dirY !== 0) {
+          nextDirX = 1; 
+          nextDirY = 0;
+          playSound('move');
+          draw();
+        }
+      } else if (mode === 'shooter') {
+        const now = Date.now();
+        if (now - lastMoveTime >= MOVE_DELAY) {
+          gunX = Math.min(COLS-1, gunX + 1);
+          lastMoveTime = now;
+          playSound('move');
+          draw();
+        }
+      }
+      break;
+      
+    case 'down':
+      if (mode === 'tetris') {
+        if (!collideTetris(currentPiece, currentPiece.x, currentPiece.y+1)) {
+          currentPiece.y++;
+          playSound('move');
+          draw();
+        } else {
+          updateTetris();
+          draw();
+        }
+      } else if (mode === 'snake') {
+        if (dirX !== 0 || dirY !== -1) {
+          nextDirX = 0; 
+          nextDirY = 1;
+          playSound('move');
+          draw();
+        }
+      }
+      break;
+      
+    case 'up':
+      if (mode === 'tetris') {
+        if (!collideTetris(currentPiece, currentPiece.x, currentPiece.y-1)) {
+          currentPiece.y--;
+          playSound('move');
+          draw();
+        }
+      } else if (mode === 'snake') {
+        if (dirY !== 1) {
+          nextDirX = 0; 
+          nextDirY = -1;
+          playSound('move');
+          draw();
+        }
+      }
+      break;
+      
+    case 'action':
+      if (mode === 'tetris') {
+        rotateTetris();
+      } else if (mode === 'shooter') {
+        shoot();
+        draw();
+      }
+      break;
+  }
+}
+
+function setupControls() {
+  const leftBtn = document.getElementById('btnLeft');
+  const rightBtn = document.getElementById('btnRight');
+  const upBtn = document.getElementById('btnUp');
+  const downBtn = document.getElementById('btnDown');
+  const actionBtn = document.getElementById('btnAction');
+  
+  const handleLeft = (e) => {
+    e.preventDefault();
+    gameInput('left');
+  };
+  
+  const handleRight = (e) => {
+    e.preventDefault();
+    gameInput('right');
+  };
+  
+  const handleUp = (e) => {
+    e.preventDefault();
+    gameInput('up');
+  };
+  
+  const handleDown = (e) => {
+    e.preventDefault();
+    gameInput('down');
+  };
+  
+  const handleAction = (e) => {
+    e.preventDefault();
+    gameInput('action');
+  };
+  
+  leftBtn.addEventListener('click', handleLeft);
+  leftBtn.addEventListener('touchstart', handleLeft);
+  rightBtn.addEventListener('click', handleRight);
+  rightBtn.addEventListener('touchstart', handleRight);
+  upBtn.addEventListener('click', handleUp);
+  upBtn.addEventListener('touchstart', handleUp);
+  downBtn.addEventListener('click', handleDown);
+  downBtn.addEventListener('touchstart', handleDown);
+  actionBtn.addEventListener('click', handleAction);
+  actionBtn.addEventListener('touchstart', handleAction);
+  
+  // Controle contínuo para shooter com delay
+  const startMoveLeft = () => { if (mode === 'shooter' && gameRunning) moveLeftPressed = true; };
+  const stopMoveLeft = () => { moveLeftPressed = false; moveLeftTimer = 0; };
+  const startMoveRight = () => { if (mode === 'shooter' && gameRunning) moveRightPressed = true; };
+  const stopMoveRight = () => { moveRightPressed = false; moveRightTimer = 0; };
+  
+  leftBtn.addEventListener('mousedown', startMoveLeft);
+  leftBtn.addEventListener('mouseup', stopMoveLeft);
+  leftBtn.addEventListener('mouseleave', stopMoveLeft);
+  leftBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startMoveLeft(); });
+  leftBtn.addEventListener('touchend', stopMoveLeft);
+  
+  rightBtn.addEventListener('mousedown', startMoveRight);
+  rightBtn.addEventListener('mouseup', stopMoveRight);
+  rightBtn.addEventListener('mouseleave', stopMoveRight);
+  rightBtn.addEventListener('touchstart', (e) => { e.preventDefault(); startMoveRight(); });
+  rightBtn.addEventListener('touchend', stopMoveRight);
+}
+
+function gameTick() {
+  if (!gameRunning) return;
+  if (mode === 'tetris') updateTetris();
+  if (mode === 'snake') updateSnake();
+  if (mode === 'shooter') updateShooter();
+  draw();
+}
+
+function startGame() {
+  if (gameLoopInterval) {
+    clearInterval(gameLoopInterval);
+    gameLoopInterval = null;
+  }
+  gameRunning = true;
+  let currentSpeed = TETRIS_SPEED;
+  if (mode === 'snake') currentSpeed = SNAKE_SPEED;
+  if (mode === 'shooter') currentSpeed = SHOOTER_SPEED;
+  gameLoopInterval = setInterval(() => gameTick(), currentSpeed);
+  draw();
+}
+
+function resetGame() {
+  if (gameLoopInterval) {
+    clearInterval(gameLoopInterval);
+    gameLoopInterval = null;
+  }
+  if (mode === 'tetris') initTetris();
+  if (mode === 'snake') initSnake();
+  if (mode === 'shooter') initShooter();
+  gameRunning = false;
+  moveLeftPressed = false;
+  moveRightPressed = false;
+  moveLeftTimer = 0;
+  moveRightTimer = 0;
+  lastMoveTime = 0;
+  draw();
+}
+
+function switchGame() {
+  if (gameLoopInterval) {
+    clearInterval(gameLoopInterval);
+    gameLoopInterval = null;
+  }
+  gameRunning = false;
+  moveLeftPressed = false;
+  moveRightPressed = false;
+  moveLeftTimer = 0;
+  moveRightTimer = 0;
+  lastMoveTime = 0;
+  
+  if (mode === 'tetris') mode = 'snake';
+  else if (mode === 'snake') mode = 'shooter';
+  else mode = 'tetris';
+  
+  if (mode === 'tetris') initTetris();
+  if (mode === 'snake') initSnake();
+  if (mode === 'shooter') initShooter();
+  draw();
+}
+
+window.addEventListener('keydown', (e) => {
+  const key = e.key;
+  
+  if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') {
+    e.preventDefault();
+  }
+  
+  switch(key) {
+    case 'ArrowLeft': gameInput('left'); break;
+    case 'ArrowRight': gameInput('right'); break;
+    case 'ArrowDown': gameInput('down'); break;
+    case 'ArrowUp': gameInput('up'); break;
+    case 'a': case 'A': gameInput('action'); break;
+    case ' ': 
+      if (mode === 'shooter') gameInput('action');
+      else startGame();
+      e.preventDefault(); 
+      break;
+    case 'r': resetGame(); e.preventDefault(); break;
+    case 'g': switchGame(); e.preventDefault(); break;
+  }
+});
+
+initTetris();
+initSnake();
+initShooter();
+setupControls();
+draw();
+gameRunning = false;
+</script>
+</body>
+</html>
